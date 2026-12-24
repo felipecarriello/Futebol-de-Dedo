@@ -26,8 +26,15 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+      -name: Configurar Android SDK
+      uses:
+      android-actions/setup-android@v3
+      with:
+      packages: |
+      platform-tools
+      platform;android-35
+      build-tools;35.0.0
+      accept-android-sdk-licenses: true
 
       - name: Extrair projeto
         run: |

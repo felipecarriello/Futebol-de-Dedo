@@ -28,14 +28,19 @@ jobs:
           node-version: '22'
 
       - name: Configurar Android SDK
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: latest
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
+          accept-android-sdk-licenses: true
 
       - name: Extrair projeto
         run: |
           mkdir projeto
-          unzip Futebol_de_Dedo_Android_Preparado.zip -d projeto
+          unzip -o Futebol_de_Dedo_Android_Preparado.zip -d projeto
 
       - name: Instalar dependencias
         working-directory: projeto/futebol_dedo

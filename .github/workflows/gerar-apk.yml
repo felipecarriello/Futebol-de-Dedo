@@ -1,0 +1,57 @@
+name: Gerar APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extrair projeto
+        run: |
+          mkdir projeto
+          unzip Futebol_de_Dedo_Android_Preparado.zip -d projeto
+
+      - name: Instalar dependências
+        working-directory: projeto/futebol_dedo
+        run: npm install
+
+      - name: Preparar Android
+        working-directory: projeto/futebol_dedo
+        run: |
+          npx cap add android
+          node scripts/configurar-android.js
+
+      - name: Compilar APK
+        working-directory: projeto/futebol_dedo/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futebol-de-Dedo-APK
+          path: projeto/futebol_dedo/android/app/build/outputs/apk/debug/app-debug.apk
